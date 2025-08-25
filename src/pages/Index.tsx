@@ -1,15 +1,15 @@
-import Hero from "@/components/Hero";
-import MapView from "@/components/MapView";
-import TimeSlider from "@/components/TimeSlider";
-import CommunityFeatures from "@/components/CommunityFeatures";
+import AppHeader from "@/components/AppHeader";
+import SunTracker from "@/components/SunTracker";
+import SpotsList from "@/components/SpotsList";
 
 const Index = () => {
   return (
-    <div className="min-h-screen">
-      <Hero />
-      <MapView />
-      <TimeSlider />
-      <CommunityFeatures />
+    <div className="min-h-screen bg-background">
+      <AppHeader />
+      <main>
+        <SunTracker />
+        <SpotsList />
+      </main>
     </div>
   );
 };
