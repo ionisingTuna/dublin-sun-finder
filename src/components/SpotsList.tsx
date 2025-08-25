@@ -3,13 +3,14 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sun, Cloud, Star, Navigation, Clock } from "lucide-react";
+import SpotDetailsModal from "./SpotDetailsModal";
 
 const dublinSpots = [
   {
     id: 1,
     name: "The Greenhouse",
     location: "Temple Bar",
-    status: "sunny",
+    status: "sunny" as const,
     rating: 4.8,
     distance: "0.2 km",
     sunUntil: "17:30",
@@ -19,7 +20,7 @@ const dublinSpots = [
     id: 2,
     name: "Phoenix Park Pavilion",
     location: "Phoenix Park",
-    status: "sunny",
+    status: "sunny" as const,
     rating: 4.6,
     distance: "1.2 km",
     sunUntil: "18:15",
@@ -29,7 +30,7 @@ const dublinSpots = [
     id: 3,
     name: "Trinity Courtyard",
     location: "Trinity College",
-    status: "shaded",
+    status: "shaded" as const,
     rating: 4.4,
     distance: "0.8 km",
     sunUntil: "14:30",
@@ -39,7 +40,7 @@ const dublinSpots = [
     id: 4,
     name: "St. Stephen's Green Cafe",
     location: "St. Stephen's Green",
-    status: "sunny",
+    status: "sunny" as const,
     rating: 4.7,
     distance: "0.5 km",
     sunUntil: "16:45",
@@ -49,6 +50,13 @@ const dublinSpots = [
 
 const SpotsList = () => {
   const [filter, setFilter] = useState<"all" | "sunny" | "shaded">("all");
+  const [selectedSpot, setSelectedSpot] = useState<typeof dublinSpots[0] | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleSpotClick = (spot: typeof dublinSpots[0]) => {
+    setSelectedSpot(spot);
+    setIsModalOpen(true);
+  };
   
   const filteredSpots = dublinSpots.filter(spot => 
     filter === "all" || spot.status === filter
@@ -70,7 +78,7 @@ const SpotsList = () => {
           variant={filter === "all" ? "default" : "outline"}
           size="sm"
           onClick={() => setFilter("all")}
-          className={filter === "all" ? "bg-dublin-green text-white" : ""}
+          className={`transition-all duration-200 hover:scale-105 ${filter === "all" ? "bg-dublin-green text-white" : "hover:bg-dublin-green/10"}`}
         >
           All ({dublinSpots.length})
         </Button>
@@ -78,7 +86,7 @@ const SpotsList = () => {
           variant={filter === "sunny" ? "default" : "outline"}
           size="sm"
           onClick={() => setFilter("sunny")}
-          className={filter === "sunny" ? "bg-sunny-bright text-foreground" : ""}
+          className={`transition-all duration-200 hover:scale-105 ${filter === "sunny" ? "bg-sunny-bright text-foreground" : "hover:bg-sunny-bright/10"}`}
         >
           <Sun className="h-3 w-3 mr-1" />
           Sunny ({sunnyCount})
@@ -87,7 +95,7 @@ const SpotsList = () => {
           variant={filter === "shaded" ? "default" : "outline"}
           size="sm"
           onClick={() => setFilter("shaded")}
-          className={filter === "shaded" ? "bg-shade text-foreground" : ""}
+          className={`transition-all duration-200 hover:scale-105 ${filter === "shaded" ? "bg-shade text-foreground" : "hover:bg-shade/20"}`}
         >
           <Cloud className="h-3 w-3 mr-1" />
           Shaded
@@ -96,7 +104,11 @@ const SpotsList = () => {
       
       <div className="space-y-3">
         {filteredSpots.map((spot) => (
-          <Card key={spot.id} className="p-4 hover:shadow-md transition-shadow cursor-pointer">
+          <Card 
+            key={spot.id} 
+            className="p-4 hover:shadow-lg transition-all duration-200 cursor-pointer hover:scale-[1.02] hover:border-sunny-bright/50"
+            onClick={() => handleSpotClick(spot)}
+          >
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">
                 <div className="flex items-center mb-1">
@@ -133,6 +145,12 @@ const SpotsList = () => {
           </Card>
         ))}
       </div>
+      
+      <SpotDetailsModal 
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        spot={selectedSpot}
+      />
     </div>
   );
 };
