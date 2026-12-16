@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sun, MapPin, Clock } from "lucide-react";
 import heroImage from "@/assets/dublin-sunny-terrace-hero.jpg";
@@ -28,13 +29,17 @@ const Hero = () => {
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-          <Button size="lg" className="bg-gradient-to-r from-sunny-bright to-sunny-warm hover:from-sunny-warm hover:to-accent text-foreground font-semibold px-8 py-6 text-lg shadow-xl hover:shadow-2xl transition-all duration-300">
-            <MapPin className="mr-2 h-5 w-5" />
-            Find Sunny Spots Now
+          <Button asChild size="lg" className="bg-gradient-to-r from-sunny-bright to-sunny-warm hover:from-sunny-warm hover:to-accent text-foreground font-semibold px-8 py-6 text-lg shadow-xl hover:shadow-2xl transition-all duration-300">
+            <Link to="/app">
+              <MapPin className="mr-2 h-5 w-5" />
+              Find Sunny Spots Now
+            </Link>
           </Button>
-          <Button variant="outline" size="lg" className="border-sunny-bright text-sunny-bright hover:bg-sunny-bright hover:text-foreground px-8 py-6 text-lg transition-all duration-300">
-            <Clock className="mr-2 h-5 w-5" />
-            Check Sun Times
+          <Button asChild variant="outline" size="lg" className="border-sunny-bright text-sunny-bright hover:bg-sunny-bright hover:text-foreground px-8 py-6 text-lg transition-all duration-300">
+            <Link to="/app">
+              <Clock className="mr-2 h-5 w-5" />
+              Check Sun Times
+            </Link>
           </Button>
         </div>
         

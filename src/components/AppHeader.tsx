@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Sun, MapPin, Plus, Locate } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -25,13 +26,13 @@ const AppHeader = ({ onAddSpotClick }: AppHeaderProps) => {
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="flex items-center">
+            <Link to="/" className="flex items-center">
               <Sun className="h-8 w-8 text-sunny-bright" />
               <div className="ml-3">
                 <h1 className="text-xl font-bold text-foreground">SunnySip Dublin</h1>
                 <p className="text-xs text-muted-foreground">Live: {currentTime}</p>
               </div>
-            </div>
+            </Link>
           </div>
           
           <div className="flex items-center space-x-2">
