@@ -1,73 +1,44 @@
-# Welcome to your Lovable project
+# SunnySip Dublin
 
-## Project info
+Find Dublin's sunniest terraces and outdoor cafes in real time. SunnySip tracks the sun through the day and shows which outdoor spots are sunny right now, and how long the sun lasts at each one.
 
-**URL**: https://lovable.dev/projects/21c817ce-8f13-4ecc-a019-710da890541d
+## Features
 
-## How can I edit this code?
+- **Live sun tracker** - the current hour with an estimated sun intensity for Dublin, from a daylight model that peaks at midday. Live mode updates every minute; pause it and drag the time slider (06:00-23:00) to check any hour of the day.
+- **Nearby spots** - outdoor spots with a sunny or shaded status, rating, distance and a "sun until" time. Filter the list to all, sunny or shaded spots.
+- **Spot details** - tap a spot for its sun schedule, description and actions (directions, favourite, call, report an issue).
+- **Add a spot** - submit a new sunny spot for community review.
 
-There are several ways of editing your application.
+Spot data is built-in sample data for now, and actions such as directions and call are placeholders - there is no backend yet.
 
-**Use Lovable**
+## Tech stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/21c817ce-8f13-4ecc-a019-710da890541d) and start prompting.
+- Vite 5, React 18 and TypeScript
+- Tailwind CSS and shadcn/ui (Radix)
+- React Router 6 and TanStack Query
 
-Changes made via Lovable will be committed automatically to this repo.
+## Run it locally
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requires Node.js and npm.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The dev server runs on port 8080.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Other scripts:
 
-**Use GitHub Codespaces**
+```sh
+npm run build      # production build to dist/
+npm run build:dev  # development-mode build
+npm run lint       # ESLint
+npm run preview    # preview the production build
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Editing and deployment
 
-## What technologies are used for this project?
+This project is managed with [Lovable](https://lovable.dev/projects/21c817ce-8f13-4ecc-a019-710da890541d). Changes made in Lovable are committed to this repo automatically, and pushes to this repo are reflected in Lovable.
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/21c817ce-8f13-4ecc-a019-710da890541d) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+To publish, open the Lovable project and click Share -> Publish.
