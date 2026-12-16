@@ -15,7 +15,7 @@ const Hero = () => {
       </div>
       
       {/* Content */}
-      <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
+      <div className="relative z-10 text-center max-w-4xl mx-auto px-6 py-24">
         <div className="flex items-center justify-center mb-6">
           <Sun className="h-12 w-12 text-sunny-bright mr-3 animate-pulse" />
           <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-sunny-bright to-sunny-warm bg-clip-text text-transparent">
