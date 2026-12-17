@@ -14,7 +14,7 @@ const Landing = () => {
             <span className="font-semibold text-foreground">SunnySip Dublin</span>
           </div>
           <p className="text-sm text-muted-foreground">
-            Find Dublin's sunniest terraces. Never sit in the shade again.
+            Explore Dublin terraces with estimated sun times.
           </p>
         </div>
       </footer>
