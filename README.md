@@ -1,5 +1,7 @@
 # SunnySip Dublin
 
+> Promo video: [Watch the 8 second promo](promo/promo.mp4)
+
 Find Dublin's sunniest terraces and outdoor cafes in real time. SunnySip tracks the sun through the day and shows which outdoor spots are sunny right now, and how long the sun lasts at each one.
 
 ![Screenshot](docs/screenshot.png)
