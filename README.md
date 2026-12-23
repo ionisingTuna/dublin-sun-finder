@@ -42,3 +42,28 @@ npm run preview    # preview the production build
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Code architecture
+
+```mermaid
+flowchart TD
+    Router["React Router in App.tsx"] --> Landing["Landing page at /"]
+    Router --> Finder["Finder page at /app"]
+    Finder --> Time["SunTracker: live time or manual slider"]
+    Finder --> Spots["SpotsList: built-in sample places and status"]
+    Spots --> Details["Spot details modal"]
+    Finder --> Add["Add spot modal"]
+```
+
+There is no backend in this repository. Sun status is an estimate, not a live measurement at each spot.
+
+## Local setup
+
+```mermaid
+flowchart TD
+    Repo["Clone; install Node.js and npm"] --> Install["npm install"]
+    Install --> Dev["npm run dev"]
+    Dev --> App["Open localhost:8080, then go to the app"]
+    Install --> Build["Optional: npm run build"]
+    Build --> Dist["Static output in dist"]
+```
