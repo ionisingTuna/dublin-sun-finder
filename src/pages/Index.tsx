@@ -53,12 +53,51 @@ function routeUrl(venue: (typeof venues)[number]) {
   return route.href;
 }
 
+const dublinClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Dublin", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+function localDublin(date = new Date()) {
+  const parts = Object.fromEntries(dublinClock.formatToParts(date).map(({ type, value }) => [type, value]));
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+function timeLabel(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function daylightHours(day: string) {
+  // Approximate solar declination and equation of time at noon, then convert
+  // the estimated horizon crossings to Dublin wall time, including summer time.
+  const [year, month, date] = day.split("-").map(Number);
+  const at = Date.UTC(year, month - 1, date);
+  const ordinal = (at - Date.UTC(year, 0, 1)) / 86_400_000;
+  const days = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86_400_000;
+  const g = 2 * Math.PI * ordinal / days;
+  const equation = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+    - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const declination = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+    - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+    - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const rad = Math.PI / 180;
+  const latitude = 53.35 * rad;
+  const longitude = -6.26;
+  const angle = Math.acos(Math.cos(90.833 * rad) / (Math.cos(latitude) * Math.cos(declination))
+    - Math.tan(latitude) * Math.tan(declination)) / rad;
+  const noonUtc = 720 - 4 * longitude - equation;
+  const localMinutes = (minutes: number) => localDublin(new Date(at + Math.round(minutes) * 60_000)).minutes;
+  return { rise: localMinutes(noonUtc - 4 * angle), set: localMinutes(noonUtc + 4 * angle) };
+}
+
 const Index = () => {
   const [saved, setSaved] = useState(readSaved);
   const [onlySaved, setOnlySaved] = useState(false);
   const [storageUnavailable, setStorageUnavailable] = useState(false);
-  const [hour, setHour] = useState(12);
-  const daylight = hour > 7 && hour < 20 ? Math.round(100 * Math.sin((hour - 7) / 13 * Math.PI)) : 0;
+  const [preview, setPreview] = useState(() => localDublin());
+  const { rise, set } = daylightHours(preview.day);
+  const fraction = (preview.minutes - rise) / (set - rise);
+  const daylight = fraction > 0 && fraction < 1 ? Math.round(100 * Math.sin(fraction * Math.PI)) : 0;
   const visible = onlySaved ? venues.filter((venue) => saved.includes(venue.id)) : venues;
 
   function toggleSaved(id: string) {
@@ -128,14 +167,32 @@ const Index = () => {
         </section>
         <Card className="space-y-4 p-4" id="sun-preview">
           <div>
-            <h2 className="text-lg font-semibold">Sunlight demo</h2>
-            <p className="text-sm text-muted-foreground">An example daylight curve, not a forecast for these venues.</p>
+            <h2 className="text-lg font-semibold">Dublin daylight estimate</h2>
+            <p className="text-sm text-muted-foreground">Approximate sunrise and sunset for central Dublin. This is a daylight guide, not live weather or terrace shade.</p>
           </div>
-          <div className="flex items-center gap-3">
-            <output className="font-semibold tabular-nums" aria-live="polite">{String(hour).padStart(2, "0")}:00</output>
-            <input type="range" className="w-full accent-sunny-bright" value={hour} min={0} max={23} onChange={(event) => setHour(event.currentTarget.valueAsNumber)} aria-label="Example hour" />
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="grid gap-1 text-sm" htmlFor="preview-date">
+              Dublin date
+              <input id="preview-date" type="date" min="1900-01-01" max="2099-12-31" value={preview.day}
+                className="rounded-md border border-input bg-background p-2"
+                onChange={(event) => {
+                  const date = event.currentTarget.value;
+                  if (date && event.currentTarget.validity.valid) setPreview((current) => ({ ...current, day: date }));
+                }} />
+            </label>
+            <Button variant="outline" className="hover:text-foreground" type="button" onClick={() => setPreview(localDublin())}>Now in Dublin</Button>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label="Example daylight" aria-valuenow={daylight}>
+          <div className="space-y-2">
+            <label htmlFor="preview-time" className="text-sm font-medium">Dublin time: {timeLabel(preview.minutes)}</label>
+            <input id="preview-time" type="range" className="w-full accent-sunny-bright" value={preview.minutes}
+              min={0} max={1439} aria-valuetext={timeLabel(preview.minutes)}
+              onChange={(event) => {
+                const minutes = event.currentTarget.valueAsNumber;
+                setPreview((current) => ({ ...current, minutes }));
+              }} />
+          </div>
+          <p className="text-sm text-muted-foreground">Sunrise about {timeLabel(rise)} · Sunset about {timeLabel(set)}, Dublin time</p>
+          <div className="h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label="Relative daylight estimate" aria-valuenow={daylight}>
             <div className="h-full bg-sunny-bright" style={{ width: `${daylight}%` }} />
           </div>
         </Card>
