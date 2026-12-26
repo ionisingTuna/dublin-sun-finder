@@ -67,3 +67,18 @@ flowchart TD
     Install --> Build["Optional: npm run build"]
     Build --> Dist["Static output in dist"]
 ```
+
+## Optional error monitoring
+
+Monitoring is off by default and runs only on HTTPS production builds.
+For a deployment where crash reporting is authorized, set
+`VITE_DUBLIN_SUN_FINDER_SENTRY_ENABLED=true` and `VITE_DUBLIN_SUN_FINDER_SENTRY_DSN` to this app's
+Sentry project DSN before building. Optionally set
+`VITE_DUBLIN_SUN_FINDER_SENTRY_ENVIRONMENT` to a deployment label such as `staging`.
+Leave the flag unset for local or unapproved deployments.
+
+The SDK sends standard exception types and first-party bundle positions only.
+It does not send raw error messages, URLs with query strings, user information,
+requests, breadcrumbs, logs, performance traces, or recordings.
+
+Run the payload checks with `node --test src/sentry-monitoring.test.mjs`.
