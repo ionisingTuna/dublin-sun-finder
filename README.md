@@ -10,14 +10,16 @@ Find Dublin's sunniest terraces and outdoor cafes in real time. SunnySip tracks 
 - **Nearby spots** - outdoor spots with a sunny or shaded status, rating, distance and a "sun until" time. Filter the list to all, sunny or shaded spots.
 - **Spot details** - tap a spot for its sun schedule, description and actions (directions, favourite, call, report an issue).
 - **Add a spot** - submit a new sunny spot for community review.
+- **Live sun status** - when the API in `server/` is running, each terrace shows an estimated sunny or shaded state, the cloud cover behind it and how long the sun lasts.
 
-Spot data is built-in sample data for now, and actions such as directions and call are placeholders - there is no backend yet.
+Without the API the app uses a built-in sample list and a daylight estimate only. See [docs/backend.md](docs/backend.md).
 
 ## Tech stack
 
-- Vite 5, React 18 and TypeScript
+- Vite, React 18 and TypeScript
 - Tailwind CSS and shadcn/ui (Radix)
-- React Router 6 and TanStack Query
+- React Router and TanStack Query
+- Optional API in `server/`: Node 22 with `node:sqlite`, no dependencies
 
 ## Run it locally
 
@@ -39,6 +41,15 @@ npm run lint       # ESLint
 npm run preview    # preview the production build
 ```
 
+To run the app against the API:
+
+```sh
+cd server && npm start          # http://localhost:8787
+VITE_API_URL=http://localhost:8787 npm run dev
+```
+
+API tests run with `npm test` inside `server/`.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
@@ -50,12 +61,15 @@ flowchart TD
     Router["React Router in App.tsx"] --> Landing["Landing page at /"]
     Router --> Finder["Finder page at /app"]
     Finder --> Time["SunTracker: live time or manual slider"]
-    Finder --> Spots["SpotsList: built-in sample places and status"]
-    Spots --> Details["Spot details modal"]
-    Finder --> Add["Add spot modal"]
+    Finder --> Spots["Venue list: built-in sample places, or the API when VITE_API_URL is set"]
+    Finder --> Add["Add spot dialog"]
+    Spots --> Report["Report a problem dialog"]
+    Spots -.->|VITE_API_URL| API["server/: venues, submissions, reports"]
+    API --> Weather["Open-Meteo cloud cover"]
 ```
 
-There is no backend in this repository. Sun status is an estimate, not a live measurement at each spot.
+Sun status is an estimate, not a live measurement at each spot. Buildings,
+awnings and trees are not modelled, so check with the venue before heading out.
 
 ## Local setup
 
