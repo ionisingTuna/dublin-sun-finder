@@ -1,0 +1,15 @@
+{
+  "name": "sunnysip-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "API for SunnySip Dublin: venues, community submissions, reports and sun estimates.",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "dev": "node --watch src/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
