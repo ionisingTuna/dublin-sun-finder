@@ -116,3 +116,30 @@ test("weather comes from the forecast service when it answers", async () => {
   assert.equal(cloudy.cloudCover, 95);
   assert.equal(cloudy.state, "shaded");
 });
+
+test("the same clock time gives very different sun in June and December", async () => {
+  const sun = createSunService({ fetchImpl: async () => { throw new Error("offline"); }, logger: { warn() {} } });
+  const venue = { latitude: DUBLIN.latitude, longitude: DUBLIN.longitude, terraceAspect: "S" };
+  const summer = await sun.forVenue(venue, new Date("2026-06-21T13:00:00Z"));
+  const winter = await sun.forVenue(venue, new Date("2026-12-21T13:00:00Z"));
+
+  assert.ok(summer.sunAltitude > 55, `June sun altitude was ${summer.sunAltitude}`);
+  assert.ok(winter.sunAltitude < 15, `December sun altitude was ${winter.sunAltitude}`);
+  assert.ok(summer.sunUntil && new Date(summer.sunUntil) >= new Date("2026-06-21T20:00:00Z"),
+    `June sun should last past 20:00Z, got ${summer.sunUntil}`);
+  assert.ok(winter.sunUntil && new Date(winter.sunUntil) < new Date("2026-12-21T16:30:00Z"),
+    `December sun should be gone before 16:30Z, got ${winter.sunUntil}`);
+});
+
+test("a winter evening in Dublin is after dark whichever way a terrace faces", async () => {
+  const sun = createSunService({ fetchImpl: async () => { throw new Error("offline"); }, logger: { warn() {} } });
+  // 19:40 in Dublin on 31 December: sunset is about 16:15, so nothing is sunny.
+  for (const aspect of ["N", "S", "E", "W", "open"]) {
+    const result = await sun.forVenue(
+      { latitude: DUBLIN.latitude, longitude: DUBLIN.longitude, terraceAspect: aspect },
+      new Date("2026-12-31T19:40:00Z"),
+    );
+    assert.equal(result.state, "dark", `a ${aspect} terrace should be dark at 19:40 in December`);
+    assert.equal(result.sunUntil, null);
+  }
+});

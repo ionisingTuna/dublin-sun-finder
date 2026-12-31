@@ -8,14 +8,14 @@ import { createSunService } from "../src/sun.mjs";
 const ADMIN_TOKEN = "test-token";
 const NOW = new Date("2026-06-21T13:00:00Z");
 
-async function withServer(run, { adminToken = ADMIN_TOKEN } = {}) {
+async function withServer(run, { adminToken = ADMIN_TOKEN, now = NOW } = {}) {
   const store = openStore(":memory:");
   const sun = createSunService({
     fetchImpl: async () => { throw new Error("offline"); },
-    now: () => NOW,
+    now: () => now,
     logger: { warn() {} },
   });
-  const server = createServer(createApp({ store, sun, adminToken, now: () => NOW, logger: { error() {} } }));
+  const server = createServer(createApp({ store, sun, adminToken, now: () => now, logger: { error() {} } }));
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
@@ -196,4 +196,18 @@ test("an unknown endpoint is a 404", async () => {
     const response = await fetch(`${base}/api/nope`);
     assert.equal(response.status, 404);
   });
+});
+
+test("a winter evening lists every venue as after dark", async () => {
+  // 19:40 in Dublin on 31 December, well after the 16:15 sunset.
+  await withServer(async ({ base }) => {
+    const response = await fetch(`${base}/api/venues`);
+    const body = await response.json();
+    assert.equal(body.venues.length, 3);
+    for (const venue of body.venues) {
+      assert.equal(venue.sun.state, "dark", `${venue.id} should be dark`);
+      assert.equal(venue.sun.sunUntil, null);
+      assert.ok(venue.sun.sunAltitude < 0, `${venue.id} sun altitude was ${venue.sun.sunAltitude}`);
+    }
+  }, { now: new Date("2026-12-31T19:40:00Z") });
 });
